@@ -22,7 +22,7 @@ workflows:
         - 'actions/setup-go@v7.1.0'
         - 'raviqqe/enable-homebrew@v1.0.6'
         - 'raviqqe/markdown-link-check@v1.0.5'
-        - 'streetsidesoftware/cspell-action@v9.2.0'
+        - 'streetsidesoftware/cspell-action@v9.3.0'
         - 'swatinem/rust-cache@v2.9.3'
     '.github/workflows/release.yaml':
         - 'actions/checkout@v7.0.1'
@@ -142,9 +142,9 @@ dependencies:
         commit: 'sha1-8a0cd651e5b2365bd640854a3fa5dfc70e4875f3'
         owner_id: 2242
         repo_id: 204253808
-    'streetsidesoftware/cspell-action@v9.2.0':
-        ref: 'v9.2.0'
-        commit: 'sha1-ce1816e4ce36532956ac6e983737392774b6e169'
+    'streetsidesoftware/cspell-action@v9.3.0':
+        ref: 'v9.3.0'
+        commit: 'sha1-6775881c37fa4d293f36b318316d59d03c839b39'
         owner_id: 50543896
         repo_id: 243818802
     'swatinem/rust-cache@v2.9.3':
