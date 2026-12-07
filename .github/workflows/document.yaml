@@ -20,7 +20,7 @@ jobs:
         with:
           lfs: true
       - uses: $/.github/actions/setup
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
