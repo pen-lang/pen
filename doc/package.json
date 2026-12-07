@@ -9,7 +9,7 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
     "@astrojs/starlight": "^0.43.2",
-    "astro": "^7.4.13"
+    "astro": "^7.4.14"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
