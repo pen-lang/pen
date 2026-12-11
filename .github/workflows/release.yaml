@@ -91,7 +91,7 @@ jobs:
     environment: ${{ github.ref == 'refs/heads/main' && 'release' || '' }}
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: raviqqe/cargo-cache@v1.0.4
+      - uses: raviqqe/cargo-cache@v1.0.5
       - uses: rust-lang/crates-io-auth-action@v1.0.6
         id: auth
         if: github.ref == 'refs/heads/main'
