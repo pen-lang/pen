@@ -575,7 +575,7 @@ checksum = "e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b"
 [[package]]
 name = "hamt"
 version = "0.3.2"
-source = "git+https://github.com/raviqqe/hamt-rs?branch=main#4baf1ae6410b728871ae1c19976263909bf80139"
+source = "git+https://github.com/raviqqe/hamt-rs?branch=main#71990207cddc4d17c660cbcd5a99122a76416e75"
 
 [[package]]
 name = "hashbrown"
