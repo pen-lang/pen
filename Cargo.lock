@@ -1166,7 +1166,7 @@ checksum = "8afb450f006bf6385ca15ef45d71d2288452bc3683ce2e2cacc0d18e4be60b58"
 [[package]]
 name = "plist"
 version = "0.1.0"
-source = "git+https://github.com/raviqqe/plist-rs?branch=main#77db3155905ee5d7b8a0ae87b9b1a991c379ff0d"
+source = "git+https://github.com/raviqqe/plist-rs?branch=main#317831f13b292949f64ad353a05549f005561b6a"
 
 [[package]]
 name = "position"
