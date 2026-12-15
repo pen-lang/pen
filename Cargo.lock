@@ -402,7 +402,7 @@ checksum = "1d674e81391d1e1ab681a28d99df07927c6d4aa5b027d7da16ba32d1d21ecd99"
 [[package]]
 name = "fmm"
 version = "0.2.1"
-source = "git+https://github.com/raviqqe/fmm?branch=main#9d8b1dc65655a27de089bf9d0645ce732064dcdf"
+source = "git+https://github.com/raviqqe/fmm?branch=main#d6b3f5d6fa2a85142ae72d835d8ca85b36aca6db"
 dependencies = [
  "fnv",
  "indexmap",
@@ -414,7 +414,7 @@ dependencies = [
 [[package]]
 name = "fmm-c"
 version = "0.2.1"
-source = "git+https://github.com/raviqqe/fmm?branch=main#9d8b1dc65655a27de089bf9d0645ce732064dcdf"
+source = "git+https://github.com/raviqqe/fmm?branch=main#d6b3f5d6fa2a85142ae72d835d8ca85b36aca6db"
 dependencies = [
  "fmm",
  "fnv",
@@ -423,7 +423,7 @@ dependencies = [
 [[package]]
 name = "fmm-llvm"
 version = "0.2.1"
-source = "git+https://github.com/raviqqe/fmm?branch=main#9d8b1dc65655a27de089bf9d0645ce732064dcdf"
+source = "git+https://github.com/raviqqe/fmm?branch=main#d6b3f5d6fa2a85142ae72d835d8ca85b36aca6db"
 dependencies = [
  "fmm",
  "fnv",
