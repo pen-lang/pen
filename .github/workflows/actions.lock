@@ -33,7 +33,7 @@ workflows:
         - 'raviqqe/cargo-cache@v1.0.5'
         - 'raviqqe/enable-homebrew@v1.0.6'
         - 'rust-lang/crates-io-auth-action@v1.0.6'
-        - 'softprops/action-gh-release@v3.0.5'
+        - 'softprops/action-gh-release@v3.0.6'
         - 'swatinem/rust-cache@v2.9.3'
     '.github/workflows/test.yaml':
         - 'actions/checkout@v7.0.1'
@@ -137,9 +137,9 @@ dependencies:
         commit: 'sha1-3268eb413133e2960fa4ae0e963ca76380c54cd9'
         owner_id: 5430905
         repo_id: 1008931044
-    'softprops/action-gh-release@v3.0.5':
-        ref: 'v3.0.5'
-        commit: 'sha1-88b783939ccdbabad21b9a37510aed7fad5f2e60'
+    'softprops/action-gh-release@v3.0.6':
+        ref: 'v3.0.6'
+        commit: 'sha1-76df9a0d4636bcedaa4271df5a97749b18adabf5'
         owner_id: 2242
         repo_id: 204253808
     'streetsidesoftware/cspell-action@v10.0.0':
