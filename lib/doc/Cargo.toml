@@ -8,7 +8,7 @@ publish = false
 ast = { path = "../ast" }
 format = { path = "../format" }
 indoc = "2.0.7"
-itertools = "0.15.0"
+itertools = "0.16.0"
 position = { path = "../position" }
 
 [dev-dependencies]

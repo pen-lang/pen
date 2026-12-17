@@ -9,7 +9,7 @@ ast = { path = "../ast" }
 fnv = "1.0.7"
 hir = { path = "../hir" }
 interface = { path = "../interface" }
-itertools = "0.15.0"
+itertools = "0.16.0"
 position = { path = "../position" }
 regex = "1.13.1"
 
