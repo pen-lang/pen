@@ -8,7 +8,7 @@ publish = false
 fnv = "1.0.7"
 hir = { path = "../hir" }
 interface = { path = "../interface" }
-itertools = "0.15.0"
+itertools = "0.16.0"
 mir = { path = "../mir" }
 position = { path = "../position" }
 test-info = { path = "../test-info" }
