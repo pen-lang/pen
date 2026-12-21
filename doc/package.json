@@ -2,7 +2,7 @@
   "name": "doc",
   "type": "module",
   "scripts": {
-    "build": "astro sync && tsc --noEmit --runExternalCode && astro build",
+    "build": "astro sync && tsc --noEmit && astro build",
     "dev": "astro dev",
     "preview": "astro preview"
   },
@@ -12,7 +12,6 @@
     "astro": "^7.5.2"
   },
   "devDependencies": {
-    "@astrojs/ts-content-mapper": "^0.2.1",
     "@types/node": "^26.6.12",
     "sharp": "^0.35.6",
     "typescript": "^7.1.2"
