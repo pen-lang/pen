@@ -2,7 +2,7 @@
   "name": "doc",
   "type": "module",
   "scripts": {
-    "build": "astro check && astro build",
+    "build": "astro sync && tsc --noEmit && astro build",
     "dev": "astro dev",
     "preview": "astro preview"
   },
@@ -12,9 +12,8 @@
     "astro": "^7.5.2"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.12",
     "@types/node": "^26.6.12",
     "sharp": "^0.35.6",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   }
 }
