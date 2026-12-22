@@ -13,4 +13,4 @@ runs:
       with:
         stable: true
     - run: tools/ci/github/setup.sh
-      shell: bash
+      shell: sh
