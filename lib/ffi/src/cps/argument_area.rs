@@ -3,17 +3,17 @@ const WORD_COUNT: usize = 3;
 #[cfg(not(target_arch = "x86_64"))]
 const WORD_COUNT: usize = 0;
 
-/// Stack space reserved for functions compiled by the compiler.
-///
-/// The compiler guarantees tail call elimination. On x86-64, that lets its
-/// functions overwrite at least one word above their return addresses even when
-/// they take no argument on machine stacks. On the other hand, the C calling
-/// convention does not reserve the space. So functions in Rust need to pass this
-/// as the last argument when they call those functions. Otherwise, their stack
-/// frames get corrupted.
-///
-/// The size is larger than two words so that it is always passed on machine
-/// stacks but not in registers. It is empty and ignored on the other platforms.
+// Stack space to pass as the last argument on every call to Pen functions.
+//
+// On x86-64, Pen functions may overwrite the word above their return addresses
+// on tail calls even with no argument on machine stacks. The C calling
+// convention does not reserve the word. In its 64-bit System V variant, three
+// words are always passed on machine stacks. The space is empty on the other
+// platforms.
+//
+// Calls between Rust and Pen functions in either direction still corrupt
+// machine stacks on x86-64 if their other arguments take more than one word
+// there.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ArgumentArea([usize; WORD_COUNT]);
@@ -27,9 +27,9 @@ mod tests {
     };
     use core::arch::naked_asm;
 
-    // Functions compiled by the compiler overwrite their argument areas on tail
-    // calls. These functions return the original contents too because corruption
-    // of stack frames is not always observable.
+    // Pen functions overwrite their argument areas on tail calls. These functions
+    // return the original contents too because corruption of stack frames is not
+    // always observable.
     #[unsafe(naked)]
     extern "C" fn overwrite_argument_area(
         _stack: &mut AsyncStack<usize>,
@@ -57,6 +57,32 @@ mod tests {
             "mov qword ptr [rsp + 8], -1",
             "jmp {resolve}",
             resolve = sym resolve,
+        )
+    }
+
+    #[unsafe(naked)]
+    extern "C" fn overwrite_spilled_argument(
+        _stack: &mut AsyncStack<usize>,
+        _continue: ContinuationFunction<usize, usize>,
+        _first: usize,
+        _second: usize,
+        _third: usize,
+        _fourth: usize,
+        _fifth: usize,
+    ) {
+        naked_asm!(
+            "mov rax, rsi",
+            "mov rsi, rdx",
+            "shl rsi, 4",
+            "add rsi, rcx",
+            "shl rsi, 4",
+            "add rsi, r8",
+            "shl rsi, 4",
+            "add rsi, r9",
+            "shl rsi, 4",
+            "add rsi, [rsp + 8]",
+            "mov qword ptr [rsp + 8], -1",
+            "jmp rax",
         )
     }
 
@@ -99,10 +125,27 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn call_foreign_function() {
+    async fn call_function() {
         assert_eq!(
             call_function!(fn() -> usize, overwrite_argument_area).await,
             0
+        );
+    }
+
+    #[tokio::test]
+    async fn call_function_with_spilled_argument() {
+        assert_eq!(
+            call_function!(
+                fn(usize, usize, usize, usize, usize) -> usize,
+                overwrite_spilled_argument,
+                1,
+                2,
+                3,
+                4,
+                5,
+            )
+            .await,
+            0x12345
         );
     }
 

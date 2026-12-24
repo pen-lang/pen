@@ -14,6 +14,13 @@ macro_rules! call_function {
 
             type Trampoline = cps::Trampoline<$result_type, $result_type>;
 
+            type InitialStepFunction = unsafe extern "C" fn(
+                stack: &mut AsyncStack,
+                continuation: ContinuationFunction,
+                $($argument_type,)*
+                argument_area: cps::ArgumentArea,
+            );
+
             extern "C" fn resolve(stack: &mut AsyncStack, value: $result_type) {
                 stack.resolve(value);
             }
@@ -30,12 +37,7 @@ macro_rules! call_function {
                             ContinuationFunction,
                             $($argument_type),*
                         ),
-                        unsafe extern "C" fn(
-                            &mut AsyncStack,
-                            ContinuationFunction,
-                            $($argument_type,)*
-                            cps::ArgumentArea,
-                        ),
+                        InitialStepFunction,
                     >(function)(stack, resolve, $($argument,)* Default::default())
                 };
             });

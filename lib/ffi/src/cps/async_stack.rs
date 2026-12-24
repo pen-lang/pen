@@ -95,14 +95,13 @@ impl<V> AsyncStack<V> {
 
         fn step<T, V>(stack: &mut AsyncStack<V>, continue_: ContinuationFunction<T, V>) {
             let value = stack.pop::<T>();
-            let continue_ = unsafe {
+
+            unsafe {
                 transmute::<
                     ContinuationFunction<T, V>,
                     extern "C" fn(&mut AsyncStack<V>, T, ArgumentArea),
-                >(continue_)
-            };
-
-            continue_(stack, value, Default::default())
+                >(continue_)(stack, value, Default::default())
+            }
         }
 
         let step: StepFunction<T, V> = step;
