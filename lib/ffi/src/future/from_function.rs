@@ -1,5 +1,5 @@
-use crate::cps::{AsyncStack, ContinuationFunction, StepFunction};
-use core::{future::poll_fn, task::Poll};
+use crate::cps::{ArgumentArea, AsyncStack, ContinuationFunction, StepFunction};
+use core::{future::poll_fn, mem::transmute, task::Poll};
 
 type InitialStepFunction<T> =
     unsafe extern "C" fn(stack: &mut AsyncStack<T>, continuation: ContinuationFunction<T, T>);
@@ -15,7 +15,16 @@ pub async fn from_function<T>(initial_step: InitialStepFunction<T>) -> T {
             if let Some((step, continue_)) = trampoline {
                 step(stack, continue_);
             } else {
-                unsafe { initial_step(stack, resolve) };
+                unsafe {
+                    transmute::<
+                        InitialStepFunction<T>,
+                        unsafe extern "C" fn(
+                            &mut AsyncStack<T>,
+                            ContinuationFunction<T, T>,
+                            ArgumentArea,
+                        ),
+                    >(initial_step)(stack, resolve, Default::default())
+                };
             }
         });
 

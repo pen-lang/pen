@@ -1,6 +1,6 @@
 use crate::{
     Closure,
-    cps::{AsyncStack, ContinuationFunction, StepFunction},
+    cps::{ArgumentArea, AsyncStack, ContinuationFunction, StepFunction},
 };
 use core::{future::poll_fn, mem::transmute, task::Poll};
 
@@ -8,6 +8,7 @@ type InitialStepFunction<T, V> = extern "C" fn(
     stack: &mut AsyncStack<T>,
     continuation: ContinuationFunction<T, T>,
     closure: Closure<V>,
+    argument_area: ArgumentArea,
 );
 
 const INITIAL_STACK_CAPACITY: usize = 64;
@@ -27,7 +28,7 @@ pub async fn from_closure<T, V>(closure: Closure<T>) -> V {
                     transmute::<*const u8, InitialStepFunction<V, T>>(closure.entry_function())
                 };
 
-                entry_function(stack, resolve, closure);
+                entry_function(stack, resolve, closure, Default::default());
             }
         });
 

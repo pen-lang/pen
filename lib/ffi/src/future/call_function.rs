@@ -5,10 +5,12 @@ macro_rules! call_function {
     };
     (fn($($argument_type:ty),* $(,)?) -> $result_type:ty, $function:expr, $($argument:expr),* $(,)?) => {
         async {
-            use core::{future::poll_fn, task::Poll};
+            use core::{future::poll_fn, mem::transmute, task::Poll};
             use $crate::{cps, future::__private::INITIAL_STACK_CAPACITY};
 
             type AsyncStack = cps::AsyncStack<$result_type>;
+
+            type ContinuationFunction = cps::ContinuationFunction<$result_type, $result_type>;
 
             type Trampoline = cps::Trampoline<$result_type, $result_type>;
 
@@ -21,7 +23,21 @@ macro_rules! call_function {
                 let function = $function;
 
                 #[allow(clippy::macro_metavars_in_unsafe)]
-                unsafe { function(stack, resolve, $($argument),*) };
+                unsafe {
+                    transmute::<
+                        unsafe extern "C" fn(
+                            &mut AsyncStack,
+                            ContinuationFunction,
+                            $($argument_type),*
+                        ),
+                        unsafe extern "C" fn(
+                            &mut AsyncStack,
+                            ContinuationFunction,
+                            $($argument_type,)*
+                            cps::ArgumentArea,
+                        ),
+                    >(function)(stack, resolve, $($argument,)* Default::default())
+                };
             });
 
             let mut trampoline: Option<Trampoline> = None;

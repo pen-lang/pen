@@ -20,7 +20,8 @@ macro_rules! call {
                 stack: &mut AsyncStack,
                 continuation: ContinuationFunction,
                 closure: Closure<C>,
-                $($argument_type),*
+                $($argument_type,)*
+                argument_area: cps::ArgumentArea,
             );
 
             extern "C" fn resolve(stack: &mut AsyncStack, value: $result_type) {
@@ -35,7 +36,13 @@ macro_rules! call {
             let mut initialize = Some(|stack: &mut AsyncStack| {
                 let closure = $closure;
 
-                initial_step_function(&closure)(stack, resolve, closure, $($argument),*);
+                initial_step_function(&closure)(
+                    stack,
+                    resolve,
+                    closure,
+                    $($argument,)*
+                    Default::default(),
+                );
             });
             let mut trampoline: Option<Trampoline> = None;
             let mut stack = AsyncStack::new(INITIAL_STACK_CAPACITY);
