@@ -1,6 +1,6 @@
 [package]
 name = "pen-ffi"
-version = "0.10.26"
+version = "0.10.27"
 edition = "2024"
 description = "FFI library for Pen programming language"
 repository = "https://github.com/pen-lang/pen"

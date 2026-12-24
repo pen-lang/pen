@@ -1,4 +1,4 @@
-use super::{CpsError, Stack, async_stack_action::AsyncStackAction};
+use super::{ArgumentArea, CpsError, Stack, async_stack_action::AsyncStackAction};
 use alloc::{vec, vec::Vec};
 use core::{
     future::Future,
@@ -96,7 +96,12 @@ impl<V> AsyncStack<V> {
         fn step<T, V>(stack: &mut AsyncStack<V>, continue_: ContinuationFunction<T, V>) {
             let value = stack.pop::<T>();
 
-            continue_(stack, value)
+            unsafe {
+                transmute::<
+                    ContinuationFunction<T, V>,
+                    extern "C" fn(&mut AsyncStack<V>, T, ArgumentArea),
+                >(continue_)(stack, value, Default::default())
+            }
         }
 
         let step: StepFunction<T, V> = step;
