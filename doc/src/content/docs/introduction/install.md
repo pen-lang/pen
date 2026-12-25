@@ -9,7 +9,7 @@ On Linux, macOS and [WSL](https://docs.microsoft.com/en-us/windows/wsl/about), y
 1. Install the following software using a package manager of your choice (e.g. `apt` for Ubuntu and [Homebrew][homebrew] for macOS.)
 
    - [Rust](https://www.rust-lang.org/)
-   - [LLVM 23](https://llvm.org/)
+   - [LLVM 23](https://llvm.org/). Make sure that its commands, such as `llc`, are in your `PATH`.
    - [Git](https://git-scm.com/)
 
 1. Clone the Git repository.
