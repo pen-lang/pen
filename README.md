@@ -38,13 +38,7 @@ main = \(ctx context) none {
 
 ## Install
 
-Pen is available via [Homebrew](https://brew.sh/).
-
-```sh
-brew install pen-lang/pen/pen
-```
-
-For more information, see [Install][install].
+You can build Pen from source. For more information, see [Install][install].
 
 ## Examples
 

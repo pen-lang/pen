@@ -2,26 +2,9 @@
 title: Install
 ---
 
-## Via Homebrew
-
-On Linux, macOS and [WSL](https://docs.microsoft.com/en-us/windows/wsl/about), you can install Pen through [Homebrew][homebrew].
-
-1.  Install [Homebrew][homebrew].
-1.  Run the following command in your terminal.
-
-    ```sh
-    brew install pen-lang/pen/pen
-    ```
-
-Now, you should be able to run a `pen` command in your shell.
-
-```sh
-pen --version
-```
-
 ## Building from source
 
-You can also build Pen from source on your local machine.
+On Linux, macOS and [WSL](https://docs.microsoft.com/en-us/windows/wsl/about), you can build Pen from source.
 
 1. Install the following software using a package manager of your choice (e.g. `apt` for Ubuntu and [Homebrew][homebrew] for macOS.)
 
@@ -47,6 +30,10 @@ You can also build Pen from source on your local machine.
    export PEN_ROOT=<directory>
    ```
 
-Now, you are ready to use the `pen` command built manually.
+Now, you should be able to run a `pen` command in your shell.
+
+```sh
+pen --version
+```
 
 [homebrew]: https://brew.sh
