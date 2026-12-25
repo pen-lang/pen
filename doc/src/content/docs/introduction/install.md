@@ -2,31 +2,14 @@
 title: Install
 ---
 
-## Via Homebrew
-
-On Linux, macOS and [WSL](https://docs.microsoft.com/en-us/windows/wsl/about), you can install Pen through [Homebrew][homebrew].
-
-1.  Install [Homebrew][homebrew].
-1.  Run the following command in your terminal.
-
-    ```sh
-    brew install pen-lang/pen/pen
-    ```
-
-Now, you should be able to run a `pen` command in your shell.
-
-```sh
-pen --version
-```
-
 ## Building from source
 
-You can also build Pen from source on your local machine.
+On Linux, macOS and [WSL](https://docs.microsoft.com/en-us/windows/wsl/about), you can build Pen from source.
 
-1. Install the following software using a package manager of your choice (e.g. `apt` for Ubuntu and [Homebrew][homebrew] for macOS.)
+1. Install the following software using a package manager of your choice (e.g. `apt` for Ubuntu and [Homebrew](https://brew.sh/) for macOS.)
 
    - [Rust](https://www.rust-lang.org/)
-   - [LLVM 23](https://llvm.org/)
+   - [LLVM 23](https://llvm.org/). Make sure that its commands, such as `llc`, are in your `PATH`. On Debian and Ubuntu, add [the LLVM repository](https://apt.llvm.org/) and install `g++`, `libpolly-23-dev`, `libzstd-dev`, `llvm-23-dev`, and `zlib1g-dev`.
    - [Git](https://git-scm.com/)
 
 1. Clone the Git repository.
@@ -47,6 +30,8 @@ You can also build Pen from source on your local machine.
    export PEN_ROOT=<directory>
    ```
 
-Now, you are ready to use the `pen` command built manually.
+Now, you should be able to run a `pen` command in your shell.
 
-[homebrew]: https://brew.sh
+```sh
+pen --version
+```

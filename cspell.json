@@ -44,6 +44,8 @@
     "koka",
     "lcov",
     "libc",
+    "libpolly",
+    "libzstd",
     "malloc",
     "metaprogramming",
     "metavars",
