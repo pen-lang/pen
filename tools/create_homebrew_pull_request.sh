@@ -25,6 +25,7 @@ base=$(git rev-parse HEAD)
 # GitHub closes an open pull request when its branch is reset to its base.
 # So the signed commit is created on another branch first.
 reset_branch $temporary_branch $base
+trap 'gh api --silent -X DELETE repos/$repository/git/refs/heads/$temporary_branch' EXIT
 
 commit=$(
   gh api graphql \
@@ -47,7 +48,6 @@ commit=$(
 )
 
 reset_branch $branch $commit
-gh api --silent -X DELETE repos/$repository/git/refs/heads/$temporary_branch
 
 pull_request_count=$(gh api "repos/$repository/pulls?head=${repository%/*}:$branch" --jq length)
 
