@@ -8,6 +8,8 @@ on:
 concurrency:
   group: benchmark-${{ github.ref }}
   cancel-in-progress: true
+permissions:
+  contents: read
 jobs:
   benchmark:
     runs-on: ubuntu-latest
