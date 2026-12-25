@@ -191,9 +191,9 @@ checksum = "523dc4f511e55ab87b694dc30d0f820d60906ef06413f93d4d7a1385599cc149"
 
 [[package]]
 name = "pen-ffi"
-version = "0.10.26"
+version = "0.10.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "de072d64dacc3ffefb22a1e6cc832cf3ad17bc8892ecb31c5d66942e5dc6f49d"
+checksum = "cda6f542e06dc0de1e2215f583dcdef212f99b96613a4da0f077925661afc3b4"
 dependencies = [
  "async-stream",
  "futures",
