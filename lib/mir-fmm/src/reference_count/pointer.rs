@@ -197,6 +197,9 @@ pub fn synchronize(
     Ok(())
 }
 
+// Synchronized blocks are never unique even if they have only one reference.
+// Otherwise, mutation of their content would let unsynchronized blocks in, which
+// synchronization of the blocks later skips.
 pub fn is_unique(
     builder: &fmm::build::InstructionBuilder,
     pointer: &fmm::build::TypedExpression,
@@ -204,24 +207,11 @@ pub fn is_unique(
     builder.if_(
         is_null(pointer)?,
         |builder| Ok(builder.branch(fmm::ir::Primitive::Boolean(false))),
-        |builder| {
-            // This atomic ordering can be relaxed because blocks get never un-synchronized.
-            let count = builder.atomic_load(
+        |builder| -> Result<_, CompileError> {
+            Ok(builder.branch(count::is_unique(&builder.atomic_load(
                 block::compile_count_pointer(pointer)?,
                 fmm::ir::AtomicOrdering::Relaxed,
-            )?;
-
-            Ok(builder.branch(builder.if_(
-                count::is_synchronized(&count)?,
-                |builder| -> Result<_, CompileError> {
-                    // We need a memory fence of an acquire ordering to synchronize with release by
-                    // drops and make a block ready for memory operations.
-                    builder.fence(fmm::ir::AtomicOrdering::Acquire);
-
-                    Ok(builder.branch(count::is_synchronized_unique(&count)?))
-                },
-                |builder| Ok(builder.branch(count::is_unique(&count)?)),
-            )?))
+            )?)?))
         },
     )
 }
@@ -254,4 +244,34 @@ fn is_null(
         fmm::ir::Primitive::PointerInteger(0),
     )?
     .into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn compile_is_unique() {
+        let module_builder = fmm::build::ModuleBuilder::new();
+        let pointer = fmm::build::variable("x", fmm::types::generic_pointer_type());
+
+        module_builder
+            .define_function(
+                "f",
+                vec![fmm::ir::Argument::new(
+                    "x",
+                    fmm::types::generic_pointer_type(),
+                )],
+                fmm::types::Primitive::Boolean,
+                |builder| -> Result<_, CompileError> {
+                    Ok(builder.return_(is_unique(&builder, &pointer)?))
+                },
+                Default::default(),
+            )
+            .unwrap();
+
+        insta::assert_snapshot!(fmm::analysis::format::format_module(
+            &module_builder.into_module()
+        ));
+    }
 }

@@ -37,6 +37,8 @@ async fn _pen_race(list: ffi::List) -> ffi::List {
         pin_mut!(list);
 
         while let Some(element) = list.next().await {
+            synchronize(&element);
+
             let cloned_sender = sender.clone();
 
             runtime().spawn(async move {
@@ -45,6 +47,8 @@ async fn _pen_race(list: ffi::List) -> ffi::List {
                 pin_mut!(list);
 
                 while let Some(element) = list.next().await {
+                    synchronize(&element);
+
                     cloned_sender.send(element).await.unwrap_or_default();
                 }
             });
@@ -63,4 +67,10 @@ async fn convert_receiver_to_list(mut receiver: Receiver<ffi::Any>) -> ffi::List
     } else {
         ffi::List::new()
     }
+}
+
+// Lists evaluated lazily keep references to their elements in the current task
+// after the elements move to other tasks.
+fn synchronize(value: &ffi::Any) {
+    (value.type_information().synchronize_fn())(*value.payload())
 }

@@ -216,6 +216,13 @@ fn compile_initial_thunk_entry(
             builder.if_(
                 synchronized,
                 |builder| -> Result<_, CompileError> {
+                    reference_count::synchronize(
+                        context,
+                        &builder,
+                        &value,
+                        definition.result_type(),
+                    )?;
+
                     builder.atomic_store(
                         normal_entry_function.clone(),
                         entry_function_pointer.clone(),
@@ -435,6 +442,34 @@ mod tests {
             )]
             .into_iter()
             .collect(),
+        )
+        .unwrap();
+
+        insta::assert_snapshot!(fmm::analysis::format::format_module(
+            &context.into_module_builder().into_module()
+        ));
+    }
+
+    #[test]
+    fn synchronize_thunk_result() {
+        let record_type = mir::types::Record::new("foo");
+        let context = Context::new(
+            &mir::ir::Module::empty().set_type_definitions(vec![mir::ir::TypeDefinition::new(
+                "foo",
+                mir::types::RecordBody::new(vec![mir::types::Type::Number]),
+            )]),
+            CONFIGURATION.clone(),
+        );
+
+        compile(
+            &context,
+            &mir::ir::FunctionDefinition::thunk(
+                "f",
+                record_type.clone(),
+                mir::ir::Record::new(record_type, vec![42.0.into()]),
+            ),
+            true,
+            &Default::default(),
         )
         .unwrap();
 
