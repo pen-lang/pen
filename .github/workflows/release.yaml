@@ -61,29 +61,6 @@ jobs:
           body_path: changes.md
           files: artifacts/**
           fail_on_unmatched_files: true
-  homebrew:
-    needs:
-      - tag_check
-      - github
-    if: needs.tag_check.outputs.should_release == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/checkout@v7.0.1
-        with:
-          repository: pen-lang/homebrew-pen
-          path: homebrew-pen
-      - run: |
-          file=homebrew-pen/Formula/pen.rb
-          version=${{ needs.tag_check.outputs.version }}
-          hash=$(curl -fsSL https://github.com/pen-lang/pen/archive/refs/tags/v$version.tar.gz | sha256sum | cut -f 1 -d ' ')
-
-          sed -i "s/v[[0-9.]*.tar.gz/v$version.tar.gz/" $file
-          sed -i "s/^  sha256 .*/  sha256 \"$hash\"/" $file
-          sed -i /revision/d $file
-      - run: tools/create_homebrew_pull_request.sh homebrew-pen
-        env:
-          GITHUB_TOKEN: ${{ secrets.PR_CREATION_TOKEN }}
   crates_io:
     permissions:
       id-token: write
@@ -103,7 +80,6 @@ jobs:
       - tag_check
       - build_asset
       - github
-      - homebrew
       - crates_io
     if: always()
     runs-on: ubuntu-latest
