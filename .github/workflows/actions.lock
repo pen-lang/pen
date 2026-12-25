@@ -29,7 +29,6 @@ workflows:
         - 'actions/download-artifact@v8.0.2'
         - 'actions/setup-go@v7.1.0'
         - 'actions/upload-artifact@v7.0.2'
-        - 'peter-evans/create-pull-request@v8.1.4'
         - 'raviqqe/cargo-cache@v1.0.5'
         - 'raviqqe/enable-homebrew@v1.0.6'
         - 'rust-lang/crates-io-auth-action@v1.0.6'
@@ -108,11 +107,6 @@ dependencies:
         commit: 'sha1-8646ba30535128ac92d33dfc9133794bfdd9b411'
         owner_id: 74027027
         repo_id: 320929718
-    'peter-evans/create-pull-request@v8.1.4':
-        ref: 'v8.1.4'
-        commit: 'sha1-197560e40247a4a511e4a792e6dbcfbcabd37b03'
-        owner_id: 18365890
-        repo_id: 197176365
     'raviqqe/cargo-cache@v1.0.5':
         ref: 'v1.0.5'
         commit: 'sha1-5cddd5ecf7f81487428a900dd257e07497dd86c4'
