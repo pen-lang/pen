@@ -1,6 +1,6 @@
 ---
 source: lib/mir-fmm/src/entry_function.rs
-expression: "fmm::analysis::format::format_module(&context.into_module_builder().into_module())"
+expression: compile_record_thunk(CONFIGURATION.clone())
 ---
 (module
   (function _fmm_0 _closure

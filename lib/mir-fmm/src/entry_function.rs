@@ -401,7 +401,7 @@ fn compile_untyped_closure_pointer() -> fmm::build::TypedExpression {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::configuration::CONFIGURATION;
+    use crate::configuration::{CONFIGURATION, Configuration};
     use mir::test::ModuleFake;
 
     #[test]
@@ -450,15 +450,14 @@ mod tests {
         ));
     }
 
-    #[test]
-    fn synchronize_thunk_result() {
+    fn compile_record_thunk(configuration: Configuration) -> String {
         let record_type = mir::types::Record::new("foo");
         let context = Context::new(
             &mir::ir::Module::empty().set_type_definitions(vec![mir::ir::TypeDefinition::new(
                 "foo",
                 mir::types::RecordBody::new(vec![mir::types::Type::Number]),
             )]),
-            CONFIGURATION.clone(),
+            configuration,
         );
 
         compile(
@@ -473,8 +472,22 @@ mod tests {
         )
         .unwrap();
 
-        insta::assert_snapshot!(fmm::analysis::format::format_module(
-            &context.into_module_builder().into_module()
-        ));
+        fmm::analysis::format::format_module(&context.into_module_builder().into_module())
+    }
+
+    #[test]
+    fn synchronize_thunk_result() {
+        insta::assert_snapshot!(compile_record_thunk(CONFIGURATION.clone()));
+    }
+
+    #[test]
+    fn do_not_synchronize_thunk_result_without_threads() {
+        assert!(
+            !compile_record_thunk(Configuration {
+                thread: false,
+                ..CONFIGURATION.clone()
+            })
+            .contains("mir:synchronize")
+        );
     }
 }

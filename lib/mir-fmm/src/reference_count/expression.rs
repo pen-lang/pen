@@ -41,6 +41,11 @@ pub fn synchronize(
     expression: &fmm::build::TypedExpression,
     type_: &mir::types::Type,
 ) -> Result<(), CompileError> {
+    // Values never need synchronization on targets with no threads.
+    if !context.configuration().thread {
+        return Ok(());
+    }
+
     match type_ {
         mir::types::Type::ByteString => string::synchronize(builder, expression)?,
         mir::types::Type::Function(_) => function::synchronize(context, builder, expression)?,

@@ -17,6 +17,7 @@ pub static COMPILE_CONFIGURATION: LazyLock<Arc<app::module_compiler::CompileConf
                 unreachable_function_name: Some("_pen_unreachable".into()),
             },
             mir: app::module_compiler::MirConfiguration {
+                thread: true,
                 yield_function_name: "_pen_yield".into(),
             },
             hir: app::module_compiler::HirConfiguration {

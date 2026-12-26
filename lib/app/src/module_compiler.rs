@@ -209,7 +209,13 @@ fn compile_mir_module(
     target_triple: Option<&str>,
     compile_configuration: &CompileConfiguration,
 ) -> Result<(), Box<dyn Error>> {
-    let mut module = mir_fmm::compile(module, &compile_configuration.mir)?;
+    let mut module = mir_fmm::compile(
+        module,
+        &MirConfiguration {
+            thread: compile_configuration.mir.thread && has_thread(target_triple),
+            ..compile_configuration.mir.clone()
+        },
+    )?;
 
     fmm::analysis::cps::transform(&mut module, fmm::types::void_type())?;
     fmm::analysis::c_calling_convention::transform(&mut module, word_bytes(target_triple)?)?;
@@ -220,6 +226,10 @@ fn compile_mir_module(
     infrastructure.file_system.write(object_file, &module)?;
 
     Ok(())
+}
+
+fn has_thread(target_triple: Option<&str>) -> bool {
+    !target_triple.is_some_and(|target| target.starts_with("wasm"))
 }
 
 fn word_bytes(target_triple: Option<&str>) -> Result<usize, Box<dyn Error>> {
@@ -239,6 +249,23 @@ fn word_bytes(target_triple: Option<&str>) -> Result<usize, Box<dyn Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    mod thread {
+        use super::*;
+
+        #[test]
+        fn detect() {
+            for (triple, thread) in [
+                (None, true),
+                (Some("i686-unknown-linux-musl"), true),
+                (Some("x86_64-unknown-linux-musl"), true),
+                (Some("aarch64-unknown-linux-musl"), true),
+                (Some("wasm32-wasip2"), false),
+            ] {
+                assert_eq!(has_thread(triple), thread);
+            }
+        }
+    }
 
     mod word_size {
         use super::*;
