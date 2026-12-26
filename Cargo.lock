@@ -1097,7 +1097,7 @@ dependencies = [
 
 [[package]]
 name = "pen-ffi"
-version = "0.10.27"
+version = "0.10.29"
 dependencies = [
  "async-stream",
  "futures",

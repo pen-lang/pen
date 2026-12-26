@@ -75,3 +75,35 @@ Feature: Testing packages
       """
     When I run `pen test`
     Then the exit status should be 0
+
+  Scenario: Use a long list in a test
+    Given a file named "Foo.test.pen" with:
+      """pen
+      import Test'Assert
+
+      Size = \() none | error {
+        Assert'Equal(size(list()), 1000000)
+      }
+
+      list = \() [number] {
+        evaluate(range(1000000))
+      }
+
+      evaluate = \(xs [number]) [number] {
+        if size(xs) == 0 {
+          [number]
+        } else {
+          xs
+        }
+      }
+
+      range = \(n number) [number] {
+        if n == 0 {
+          [number]
+        } else {
+          [number n, ...range(n - 1)]
+        }
+      }
+      """
+    When I successfully run `pen test`
+    Then the stdout should contain "OK"

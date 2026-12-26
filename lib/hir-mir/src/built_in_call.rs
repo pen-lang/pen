@@ -133,32 +133,45 @@ pub fn compile(
 
             compile_call(
                 mir::ir::Variable::new(LOCAL_RACE_FUNCTION_NAME),
-                vec![expression::compile(
-                    context,
-                    &ListComprehension::new(
-                        any_list_type,
-                        Call::new(
-                            Some(
-                                types::Function::new(vec![], list_type.clone(), position.clone())
-                                    .into(),
-                            ),
-                            Variable::new(ELEMENT_NAME, position.clone()),
-                            vec![],
-                            position.clone(),
-                        ),
-                        vec![ListComprehensionBranch::new(
-                            vec![ELEMENT_NAME.into()],
-                            vec![ListComprehensionIteratee::new(
-                                Some(types::List::new(list_type, call.position().clone()).into()),
-                                call.arguments()[0].clone(),
-                            )],
-                            None,
-                            position.clone(),
-                        )],
-                        position.clone(),
+                vec![
+                    mir::ir::Synchronize::new(
+                        type_::compile_list(context)?,
+                        expression::compile(
+                            context,
+                            &ListComprehension::new(
+                                any_list_type,
+                                Call::new(
+                                    Some(
+                                        types::Function::new(
+                                            vec![],
+                                            list_type.clone(),
+                                            position.clone(),
+                                        )
+                                        .into(),
+                                    ),
+                                    Variable::new(ELEMENT_NAME, position.clone()),
+                                    vec![],
+                                    position.clone(),
+                                ),
+                                vec![ListComprehensionBranch::new(
+                                    vec![ELEMENT_NAME.into()],
+                                    vec![ListComprehensionIteratee::new(
+                                        Some(
+                                            types::List::new(list_type, call.position().clone())
+                                                .into(),
+                                        ),
+                                        call.arguments()[0].clone(),
+                                    )],
+                                    None,
+                                    position.clone(),
+                                )],
+                                position.clone(),
+                            )
+                            .into(),
+                        )?,
                     )
                     .into(),
-                )?],
+                ],
             )?
             .into()
         }
@@ -477,6 +490,10 @@ mod tests {
                         types::None::new(Position::fake()).into(),
                     ),
                     (
+                        COMPILE_CONFIGURATION.list_type.first_rest_type_name.clone(),
+                        types::None::new(Position::fake()).into(),
+                    ),
+                    (
                         COMPILE_CONFIGURATION.map_type.context_type_name.clone(),
                         types::None::new(Position::fake()).into(),
                     ),
@@ -593,6 +610,33 @@ mod tests {
             ],
             Position::fake(),
         )));
+    }
+
+    mod race {
+        use super::*;
+
+        #[test]
+        fn synchronize_argument() {
+            let list_type = types::List::new(types::None::new(Position::fake()), Position::fake());
+
+            assert!(matches!(
+                compile_call(&Call::new(
+                    Some(
+                        types::Function::new(
+                            vec![types::List::new(list_type.clone(), Position::fake()).into()],
+                            list_type.clone(),
+                            Position::fake()
+                        )
+                        .into()
+                    ),
+                    BuiltInFunction::new(BuiltInFunctionName::Race, Position::fake()),
+                    vec![List::new(list_type, vec![], Position::fake()).into()],
+                    Position::fake(),
+                )),
+                Ok(mir::ir::Expression::Call(call))
+                    if matches!(call.arguments(), [mir::ir::Expression::Synchronize(_)])
+            ));
+        }
     }
 
     mod spawn {

@@ -1,0 +1,15 @@
+---
+source: lib/mir-fmm/src/reference_count/pointer.rs
+expression: "fmm::analysis::format::format_module(&module_builder.into_module())"
+---
+(module
+  (function f x
+    (block
+      (if (== (bit-cast x) 0)
+        (block
+          (branch false))
+        (block
+          (atomic-load (pointer-address (bit-cast x) -1) _fmm_0)
+          (branch (== _fmm_0 0)))
+        _fmm_1)
+      (return _fmm_1))))

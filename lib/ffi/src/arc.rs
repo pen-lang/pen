@@ -44,6 +44,15 @@ impl<T> Arc<T> {
     pub fn synchronize(self) {
         self.block.synchronize()
     }
+
+    pub(crate) fn synchronize_with(&self, synchronize_payload: impl FnOnce(&T)) {
+        if self.block.is_synchronized() {
+            return;
+        }
+
+        self.block.synchronize();
+        synchronize_payload(self);
+    }
 }
 
 impl<T> From<T> for Arc<T> {

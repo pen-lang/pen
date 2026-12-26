@@ -5,10 +5,20 @@ use core::{
 use std::sync::LazyLock;
 use tokio::runtime::{Builder, Runtime};
 
+// Synchronization and drops of data structures, such as long lists, are
+// recursive.
+const THREAD_STACK_SIZE: usize = if cfg!(target_pointer_width = "32") {
+    // Stacks of many threads need to fit in the address space.
+    8 << 20
+} else {
+    64 << 20
+};
+
 static RUNTIME: LazyLock<Runtime> = LazyLock::new(|| {
     Builder::new_multi_thread()
         .worker_threads(1)
         .enable_all()
+        .thread_stack_size(THREAD_STACK_SIZE)
         .build()
         .unwrap()
 });
@@ -28,6 +38,7 @@ pub async fn run<T>(future: impl Future<Output = T>) -> T {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use core::hint::black_box;
     use futures::executor::block_on;
     use tokio::runtime::Handle;
 
@@ -41,6 +52,15 @@ mod tests {
         block_on(run(async {}));
 
         assert!(Handle::try_current().is_err());
+    }
+
+    #[test]
+    fn run_task_with_large_stack_frame() {
+        fn use_stack() {
+            black_box([0u8; 3 << 20]);
+        }
+
+        block_on(run(async { tokio::spawn(async { use_stack() }).await })).unwrap();
     }
 
     mod attribute {

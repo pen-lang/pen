@@ -1,7 +1,22 @@
 use std::sync::LazyLock;
-use tokio::runtime::Runtime;
+use tokio::runtime::{Builder, Runtime};
 
-static RUNTIME: LazyLock<Runtime> = LazyLock::new(|| Runtime::new().unwrap());
+// Synchronization and drops of data structures, such as long lists, are
+// recursive.
+pub const THREAD_STACK_SIZE: usize = if cfg!(target_pointer_width = "32") {
+    // Stacks of many threads need to fit in the address space.
+    8 << 20
+} else {
+    64 << 20
+};
+
+static RUNTIME: LazyLock<Runtime> = LazyLock::new(|| {
+    Builder::new_multi_thread()
+        .enable_all()
+        .thread_stack_size(THREAD_STACK_SIZE)
+        .build()
+        .unwrap()
+});
 
 pub fn runtime() -> &'static Runtime {
     &RUNTIME

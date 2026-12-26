@@ -35,7 +35,22 @@ impl TestLinker {
             mod spawn;
             mod unreachable;
 
+            // Synchronization and drops of data structures, such as long lists, are
+            // recursive.
+            const THREAD_STACK_SIZE: usize = 64 << 20;
+
             fn main() {{
+                // The operating system decides a stack size of the initial thread.
+                std::thread::Builder::new()
+                    .name("main".into())
+                    .stack_size(THREAD_STACK_SIZE)
+                    .spawn(run)
+                    .unwrap()
+                    .join()
+                    .unwrap_or_else(|error| std::panic::resume_unwind(error));
+            }}
+
+            fn run() {{
                 #[allow(unused_mut)]
                 let mut success: usize = 0;
                 #[allow(unused_mut)]

@@ -1,0 +1,83 @@
+---
+source: lib/mir-fmm/src/entry_function.rs
+expression: compile_record_thunk(CONFIGURATION.clone())
+---
+(module
+  (function _fmm_0 _closure
+    (block
+      (if (== (bit-cast (bit-cast _closure)) 0)
+        (block
+          (branch false))
+        (block
+          (atomic-load (pointer-address (bit-cast (bit-cast _closure)) -1) _fmm_1)
+          (branch (signed < _fmm_1 0)))
+        _fmm_2)
+      (if _fmm_2
+        (block
+          (atomic-load (record-address (bit-cast _closure) 0) _fmm_3)
+          (branch (record)))
+        (block
+          (branch (record)))
+        _fmm_4)
+      (load (union-address (record-address (bit-cast _closure) 2) 1) _fmm_5)
+      (call mir:clone:foo _fmm_5 _fmm_6)
+      (call mir:drop:function (bit-cast (bit-cast _closure)) _fmm_7)
+      (return _fmm_6)))
+  (function _fmm_8 _closure
+    (block
+      (call mir_yield  _fmm_9)
+      (atomic-load (record-address (bit-cast _closure) 0) _fmm_a)
+      (call _fmm_a _closure _fmm_b)
+      (return _fmm_b)))
+  (function _fmm_17 _closure
+    (block
+      (load (union-address (bit-cast (record-address (bit-cast _closure) 2)) 1) _fmm_18)
+      (call mir:drop:foo _fmm_18 _fmm_19)
+      (return (record))))
+  (function _fmm_1a _closure
+    (block
+      (load (union-address (bit-cast (record-address (bit-cast _closure) 2)) 1) _fmm_1b)
+      (call mir:synchronize:foo _fmm_1b _fmm_1c)
+      (return (record))))
+  (function _fmm_c _closure
+    (block
+      (if (== (bit-cast (bit-cast _closure)) 0)
+        (block
+          (branch false))
+        (block
+          (atomic-load (pointer-address (bit-cast (bit-cast _closure)) -1) _fmm_d)
+          (branch (signed < _fmm_d 0)))
+        _fmm_e)
+      (if _fmm_e
+        (block
+          (compare-and-swap (record-address (bit-cast _closure) 0) _fmm_c _fmm_8 _fmm_f)
+          (if _fmm_f
+            (block
+              (branch (record)))
+            (block
+              (atomic-load (record-address (bit-cast _closure) 0) _fmm_10)
+              (call _fmm_10 _closure _fmm_11)
+              (return _fmm_11))
+            _fmm_12)
+          (branch (record)))
+        (block
+          (branch (record)))
+        _fmm_13)
+      (call mir:clone:pointer (bit-cast (bit-cast _closure)) _fmm_14)
+      (allocate-heap (size-of record) _fmm_15)
+      (store 0 (record-address (bit-cast _fmm_15) 0))
+      (store (record 42) (bit-cast (record-address (bit-cast _fmm_15) 1)))
+      (call mir:clone:foo (bit-cast (record-address (bit-cast _fmm_15) 1)) _fmm_16)
+      (store _fmm_16 (union-address (record-address (bit-cast _closure) 2) 1))
+      (store _fmm_1d (record-address (bit-cast _fmm_14) 1))
+      (if _fmm_e
+        (block
+          (call mir:synchronize:foo (bit-cast (record-address (bit-cast _fmm_15) 1)) _fmm_1e)
+          (atomic-store _fmm_0 (record-address (bit-cast _closure) 0))
+          (branch (record)))
+        (block
+          (store _fmm_0 (record-address (bit-cast _closure) 0))
+          (branch (record)))
+        _fmm_1f)
+      (call mir:drop:function (bit-cast (bit-cast _fmm_14)) _fmm_20)
+      (return (bit-cast (record-address (bit-cast _fmm_15) 1))))))
