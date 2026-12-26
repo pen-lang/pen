@@ -8,5 +8,5 @@ publish = false
 crate-type = ["staticlib"]
 
 [dependencies]
-ffi = { package = "pen-ffi", version = "0.10.27", features = ["std"] }
+ffi = { package = "pen-ffi", version = "0.10.29", features = ["std"] }
 regex = "1.13.1"
