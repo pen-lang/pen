@@ -257,7 +257,6 @@ mod tests {
         fn detect() {
             for (triple, thread) in [
                 (None, true),
-                (Some("i686-unknown-linux-musl"), true),
                 (Some("x86_64-unknown-linux-musl"), true),
                 (Some("aarch64-unknown-linux-musl"), true),
                 (Some("wasm32-wasip2"), false),

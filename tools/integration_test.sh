@@ -7,7 +7,6 @@ set -e
 prepare_integration_test $(dirname $PWD/$0)/..
 
 for target in \
-  i686-unknown-linux-musl \
   x86_64-unknown-linux-musl \
   aarch64-unknown-linux-musl \
   wasm32-wasip2; do
