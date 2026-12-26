@@ -69,8 +69,8 @@ async fn convert_receiver_to_list(mut receiver: Receiver<ffi::Any>) -> ffi::List
     }
 }
 
-// Lists evaluated lazily keep references to their elements in the current task
-// after the elements move to other tasks.
+// Lazy lists keep references to their elements in the current task after the
+// elements move to other tasks. So the elements need synchronization first.
 fn synchronize(value: &ffi::Any) {
     (value.type_information().synchronize_fn())(*value.payload())
 }

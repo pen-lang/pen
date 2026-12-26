@@ -55,7 +55,7 @@ Feature: Concurrency
       }
       """
 
-  Scenario Outline: Use records in tasks of a spawn function
+  Scenario Outline: Use spawn function with a record
     Given a file named "main.pen" with:
       """pen
       import Os'Process
@@ -85,7 +85,7 @@ Feature: Concurrency
       | x          |
       | Foo'New(1) |
 
-  Scenario Outline: Use records in tasks of a race function
+  Scenario Outline: Use race function with a record
     Given a file named "main.pen" with:
       """pen
       import Os'Process
@@ -128,7 +128,7 @@ Feature: Concurrency
 
       type bar {
         foo Foo
-        x number
+        value number
       }
 
       main = \(ctx context) none {
@@ -143,12 +143,12 @@ Feature: Concurrency
         if n == 0 {
           0
         } else {
-          run(update(ctx, bar{foo: Foo'New(0), x: 0})) + sum(ctx, n - 1)
+          run(update(ctx, bar{foo: Foo'New(0), value: 0})) + sum(ctx, n - 1)
         }
       }
 
       update = \(ctx Context, x bar) bar {
-        f = go(\() number { x.x })
+        f = go(\() number { x.value })
         _ = f()
         _ = Time'Sleep(ctx, 10)
 

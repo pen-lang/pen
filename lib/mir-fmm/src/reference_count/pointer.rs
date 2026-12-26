@@ -198,8 +198,8 @@ pub fn synchronize(
 }
 
 // Synchronized blocks are never unique even if they have only one reference.
-// Otherwise, mutation of their content would let unsynchronized blocks in, which
-// synchronization of the blocks later skips.
+// Otherwise, their mutation could store references to unsynchronized blocks in
+// them, and later synchronization would skip those blocks.
 pub fn is_unique(
     builder: &fmm::build::InstructionBuilder,
     pointer: &fmm::build::TypedExpression,
@@ -251,7 +251,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn compile_is_unique() {
+    fn do_not_treat_synchronized_block_as_unique() {
         let module_builder = fmm::build::ModuleBuilder::new();
         let pointer = fmm::build::variable("x", fmm::types::generic_pointer_type());
 
