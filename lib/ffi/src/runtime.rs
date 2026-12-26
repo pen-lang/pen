@@ -57,7 +57,7 @@ mod tests {
     #[test]
     fn run_task_with_large_stack_frame() {
         fn use_stack() {
-            black_box(&[0u8; 4 << 20]);
+            black_box([0u8; 3 << 20]);
         }
 
         block_on(run(async { tokio::spawn(async { use_stack() }).await })).unwrap();
