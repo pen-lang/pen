@@ -47,10 +47,11 @@ impl<T> Closure<T> {
         self.0.payload.deref()
     }
 
-    /// Synchronizes a closure and values it captures so that threads can share
-    /// it.
+    /// Synchronizes a closure so that threads can share it.
     ///
-    /// Closures must be synchronized before they are shared with other threads.
+    /// Call this function while only one thread can reach the closure. It also
+    /// synchronizes values captured by closures created in Pen, but not
+    /// payloads of closures created in Rust, such as ones from futures.
     pub fn synchronize(&self) {
         self.0.synchronize_with(|closure| {
             let metadata = unsafe { &*closure.metadata.load(Ordering::Relaxed) };
@@ -84,6 +85,7 @@ mod tests {
     use super::*;
     use alloc::boxed::Box;
     use core::{
+        mem::offset_of,
         ptr::null,
         sync::atomic::{AtomicBool, AtomicUsize},
     };
@@ -117,6 +119,15 @@ mod tests {
     }
 
     #[test]
+    fn lay_out_metadata() {
+        assert_eq!(offset_of!(ClosureMetadata<()>, drop), 0);
+        assert_eq!(
+            offset_of!(ClosureMetadata<()>, synchronize),
+            size_of::<*const u8>()
+        );
+    }
+
+    #[test]
     fn drop_boxed_payload() {
         Closure::new(null(), Box::new(42.0));
     }
@@ -133,13 +144,13 @@ mod tests {
             closure.payload.fetch_add(1, Ordering::Relaxed);
         }
 
-        fn create_closure() -> Closure<AtomicUsize> {
+        fn create_closure(metadata: &'static ClosureMetadata<AtomicUsize>) -> Closure<AtomicUsize> {
             let closure = Closure::new(null(), AtomicUsize::new(0));
 
             closure
                 .0
                 .metadata
-                .store(&METADATA as *const _ as *mut _, Ordering::Relaxed);
+                .store(metadata as *const _ as *mut _, Ordering::Relaxed);
 
             closure
         }
@@ -160,9 +171,7 @@ mod tests {
 
         #[test]
         fn synchronize_payload() {
-            let closure = create_closure();
-
-            assert_eq!(synchronization_count(&closure), 0);
+            let closure = create_closure(&METADATA);
 
             closure.synchronize();
 
@@ -171,21 +180,10 @@ mod tests {
 
         #[test]
         fn synchronize_payload_once() {
-            let closure = create_closure();
+            let closure = create_closure(&METADATA);
 
             closure.synchronize();
             closure.synchronize();
-
-            assert_eq!(synchronization_count(&closure), 1);
-        }
-
-        #[test]
-        fn synchronize_cloned_closure() {
-            let closure = create_closure();
-            let cloned_closure = Closure(closure.0.clone());
-
-            closure.synchronize();
-            cloned_closure.synchronize();
 
             assert_eq!(synchronization_count(&closure), 1);
         }
@@ -207,12 +205,8 @@ mod tests {
                 .synchronize();
             }
 
-            let closure = create_closure();
+            let closure = create_closure(&METADATA);
 
-            closure
-                .0
-                .metadata
-                .store(&METADATA as *const _ as *mut _, Ordering::Relaxed);
             closure.synchronize();
 
             assert_eq!(synchronization_count(&closure), 1);

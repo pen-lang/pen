@@ -238,6 +238,11 @@ mod tests {
         }
 
         #[test]
+        fn synchronize_empty() {
+            ArcBlock::new(Layout::from_size_align(0, 1).unwrap()).synchronize();
+        }
+
+        #[test]
         fn is_synchronized() {
             let block = ArcBlock::new(Layout::from_size_align(1, 1).unwrap());
 
@@ -251,11 +256,6 @@ mod tests {
         #[test]
         fn is_synchronized_empty() {
             assert!(!ArcBlock::new(Layout::from_size_align(0, 1).unwrap()).is_synchronized());
-        }
-
-        #[test]
-        fn synchronize_empty() {
-            ArcBlock::new(Layout::from_size_align(0, 1).unwrap()).synchronize();
         }
 
         #[test]
