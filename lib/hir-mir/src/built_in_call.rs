@@ -251,9 +251,8 @@ pub fn compile(
                     ],
                 ),
                 mir::ir::LetRecursive::new(
-                    mir::ir::FunctionDefinition::new(
+                    mir::ir::FunctionDefinition::thunk(
                         THUNK_NAME,
-                        vec![],
                         type_::compile(context, result_type)?,
                         expression::compile(
                             context,
@@ -714,9 +713,8 @@ mod tests {
                         ]
                     ),
                     mir::ir::LetRecursive::new(
-                        mir::ir::FunctionDefinition::new(
+                        mir::ir::FunctionDefinition::thunk(
                             "$thunk",
-                            vec![],
                             mir::types::Type::Number,
                             mir::ir::Case::new(
                                 mir::ir::Call::new(
@@ -801,9 +799,8 @@ mod tests {
                         ]
                     ),
                     mir::ir::LetRecursive::new(
-                        mir::ir::FunctionDefinition::new(
+                        mir::ir::FunctionDefinition::thunk(
                             "$thunk",
-                            vec![],
                             mir::types::Type::Variant,
                             mir::ir::Call::new(
                                 thunk_type,

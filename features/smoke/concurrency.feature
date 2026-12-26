@@ -85,6 +85,44 @@ Feature: Concurrency
       | x          |
       | Foo'New(1) |
 
+  Scenario: Use spawn function and share its result among tasks
+    Given a file named "main.pen" with:
+      """pen
+      import Os'Process
+
+      import 'Foo { Foo }
+
+      main = \(ctx context) none {
+        if run(1000) == 8000 {
+          none
+        } else {
+          Process'Exit(ctx.Os, 1)
+        }
+      }
+
+      run = \(n number) number {
+        if n == 0 {
+          0
+        } else {
+          compute() + run(n - 1)
+        }
+      }
+
+      compute = \() number {
+        f = go(\() Foo { Foo'New(1) })
+        g = go(\() number { sum(f()) })
+        h = go(\() number { sum(f()) })
+
+        g() + h() + Foo'Sum(race([[Foo] [Foo f()], [Foo f()]]))
+      }
+
+      sum = \(x Foo) number {
+        x.X + x.Y
+      }
+      """
+    When I successfully run `pen build`
+    Then I successfully run `./app`
+
   Scenario Outline: Use race function with a record
     Given a file named "main.pen" with:
       """pen
