@@ -34,20 +34,26 @@ async fn _pen_http_server_serve(
 
                             let body = hyper::body::to_bytes(request.into_body()).await?;
 
-                            let response = ffi::call!(
-                                fn(
-                                    ffi::ByteString,
-                                    ffi::ByteString,
-                                    HeaderMap,
-                                    ffi::ByteString,
-                                ) -> Response,
-                                callback,
-                                method.into(),
-                                uri.into(),
-                                headers,
-                                body.to_vec().into()
-                            )
-                            .await;
+                            // Run the callback in its own task because dropping
+                            // it halfway on disconnection would leave thunks
+                            // locked forever.
+                            let response = tokio::spawn(async move {
+                                ffi::call!(
+                                    fn(
+                                        ffi::ByteString,
+                                        ffi::ByteString,
+                                        HeaderMap,
+                                        ffi::ByteString,
+                                    ) -> Response,
+                                    callback,
+                                    method.into(),
+                                    uri.into(),
+                                    headers,
+                                    body.to_vec().into()
+                                )
+                                .await
+                            })
+                            .await?;
 
                             let mut builder = Some(hyper::Response::builder().status(
                                 hyper::StatusCode::from_u16(f64::from(response.status()) as u16)?,
