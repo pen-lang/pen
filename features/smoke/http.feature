@@ -20,22 +20,16 @@ Feature: HTTP
       import Http'Server
       import Os'Process
 
-      type foo {
-        body string
-      }
-
       main = \(ctx context) none {
-        x = foo{body: "hello"}
+        x = "hello"
 
-        e = Server'Serve(
+        if _ = Server'Serve(
           ctx.Http,
           "127.0.0.1:8081",
           \(r Request) Response {
-            Response{Status: 200, Headers: {string: string}, Body: x.body}
+            Response{Status: 200, Headers: {string: string}, Body: x}
           },
-        )
-
-        if e = e as none {
+        ) as none {
           none
         } else {
           Process'Exit(ctx.Os, 1)
@@ -43,6 +37,24 @@ Feature: HTTP
       }
       """
     When I successfully run `pen build`
-    And I run `./app` in the background
-    And I successfully run `curl --fail --retry 10 --retry-all-errors http://127.0.0.1:8081`
-    Then I successfully run `curl --fail --fail-early --max-time 30 --parallel --parallel-max 64 --silent --header 'Connection: close' --output /dev/null http://127.0.0.1:8081?[1-50000]`
+    And I run the following script:
+      """sh
+      set -e
+
+      ./app &
+      trap 'kill $!' EXIT
+
+      [ "$(curl --fail --retry 10 --retry-all-errors --retry-delay 1 --silent http://127.0.0.1:8081)" = hello ]
+
+      curl \
+        --fail \
+        --fail-early \
+        --header 'Connection: close' \
+        --max-time 30 \
+        --output /dev/null \
+        --parallel \
+        --parallel-max 64 \
+        --silent \
+        'http://127.0.0.1:8081?[1-50000]'
+      """
+    Then the exit status should be 0
