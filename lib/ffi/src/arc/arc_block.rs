@@ -152,6 +152,10 @@ impl ArcBlock {
         }
     }
 
+    pub fn is_synchronized(&self) -> bool {
+        !self.is_null() && Self::is_count_synchronized(self.inner().count.load(Ordering::Relaxed))
+    }
+
     fn is_count_synchronized(count: isize) -> bool {
         count < 0
     }
@@ -236,6 +240,22 @@ mod tests {
         #[test]
         fn synchronize_empty() {
             ArcBlock::new(Layout::from_size_align(0, 1).unwrap()).synchronize();
+        }
+
+        #[test]
+        fn is_synchronized() {
+            let block = ArcBlock::new(Layout::from_size_align(1, 1).unwrap());
+
+            assert!(!block.is_synchronized());
+
+            block.synchronize();
+
+            assert!(block.is_synchronized());
+        }
+
+        #[test]
+        fn is_synchronized_empty() {
+            assert!(!ArcBlock::new(Layout::from_size_align(0, 1).unwrap()).is_synchronized());
         }
 
         #[test]
