@@ -178,7 +178,7 @@ Feature: Concurrency
 
       set -e
 
-      shift $(expr $# - 1)
+      shift 2
 
       cd $(dirname $0)
       cc -c count.c
@@ -194,7 +194,7 @@ Feature: Concurrency
       import foreign "c" _reference_count \(Foo) number
 
       main = \(ctx context) none {
-        if [x, ..._] = race([[Foo] [Foo Foo'New(x()) for x in [number 1]]]) {
+        if [x, ..._] = race([[Foo] [Foo Foo'New(y()) for y in [number 1]]]) {
           if _reference_count(x()) < 0 {
             none
           } else {
