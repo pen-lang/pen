@@ -304,6 +304,7 @@ dependencies = [
  "futures",
  "hyper",
  "pen-ffi",
+ "tokio",
 ]
 
 [[package]]

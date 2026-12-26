@@ -20,3 +20,4 @@ hyper = {
     "tcp",
   ]
 }
+tokio = { version = "1.53.1", features = ["rt"] }
