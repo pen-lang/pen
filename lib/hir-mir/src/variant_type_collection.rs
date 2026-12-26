@@ -1,7 +1,9 @@
 use crate::context::Context;
 use fnv::FnvHashSet;
 use hir::{
-    analysis::{AnalysisError, expression_visitor, union_type_member_calculator},
+    analysis::{
+        AnalysisError, expression_visitor, type_canonicalizer, union_type_member_calculator,
+    },
     ir::*,
     types::{self, Type},
 };
@@ -9,6 +11,7 @@ use hir::{
 /// Collects types potentially casted from or to variant (union or `any`) types.
 pub fn collect(context: &Context, module: &Module) -> Result<FnvHashSet<Type>, AnalysisError> {
     let mut lower_types = FnvHashSet::default();
+    let mut spawned_function_types = vec![];
 
     // We need to visit expressions other than type coercion too because type
     // coercion might be generated just before compilation.
@@ -18,14 +21,23 @@ pub fn collect(context: &Context, module: &Module) -> Result<FnvHashSet<Type>, A
     // https://github.com/pen-lang/pen/issues/1271
     expression_visitor::visit(module, |expression| match expression {
         Expression::Call(call) => {
-            if let Expression::BuiltInFunction(function) = call.function()
-                && function.name() == BuiltInFunctionName::Race
-            {
-                let position = call.position();
+            if let Expression::BuiltInFunction(function) = call.function() {
+                match function.name() {
+                    BuiltInFunctionName::Race => {
+                        let position = call.position();
 
-                lower_types.insert(
-                    types::List::new(types::Any::new(position.clone()), position.clone()).into(),
-                );
+                        lower_types.insert(
+                            types::List::new(types::Any::new(position.clone()), position.clone())
+                                .into(),
+                        );
+                    }
+                    BuiltInFunctionName::Spawn => {
+                        if let Some(Type::Function(function_type)) = call.function_type() {
+                            spawned_function_types.push(function_type.result().clone());
+                        }
+                    }
+                    _ => {}
+                }
             }
         }
         Expression::IfList(if_) => {
@@ -77,6 +89,14 @@ pub fn collect(context: &Context, module: &Module) -> Result<FnvHashSet<Type>, A
         _ => {}
     });
 
+    for type_ in spawned_function_types {
+        if let Some(function_type) =
+            type_canonicalizer::canonicalize_function(&type_, context.types())?
+        {
+            lower_types.insert(function_type.result().clone());
+        }
+    }
+
     Ok(lower_types
         .into_iter()
         .chain(
@@ -98,7 +118,7 @@ pub fn collect(context: &Context, module: &Module) -> Result<FnvHashSet<Type>, A
 mod tests {
     use super::*;
     use crate::compile_configuration::COMPILE_CONFIGURATION;
-    use hir::test::{FunctionDefinitionFake, ModuleFake, TypeDefinitionFake};
+    use hir::test::{FunctionDefinitionFake, ModuleFake, TypeAliasFake, TypeDefinitionFake};
     use position::{Position, test::PositionFake};
     use pretty_assertions::assert_eq;
 
@@ -242,6 +262,102 @@ mod tests {
                 .into_iter()
                 .collect()
         );
+    }
+
+    mod spawn {
+        use super::*;
+        use pretty_assertions::assert_eq;
+
+        fn create_module(function_type: impl Into<Type>) -> Module {
+            let function_type = function_type.into();
+
+            Module::empty().set_function_definitions(vec![FunctionDefinition::fake(
+                "x",
+                Lambda::new(
+                    vec![Argument::new("x", function_type.clone())],
+                    function_type.clone(),
+                    Call::new(
+                        Some(
+                            types::Function::new(
+                                vec![function_type.clone()],
+                                function_type,
+                                Position::fake(),
+                            )
+                            .into(),
+                        ),
+                        BuiltInFunction::new(BuiltInFunctionName::Spawn, Position::fake()),
+                        vec![Variable::new("x", Position::fake()).into()],
+                        Position::fake(),
+                    ),
+                    Position::fake(),
+                ),
+                false,
+            )])
+        }
+
+        #[test]
+        fn collect_from_result() {
+            let map_type = types::Map::new(
+                types::ByteString::new(Position::fake()),
+                types::Number::new(Position::fake()),
+                Position::fake(),
+            );
+
+            assert_eq!(
+                collect_module(&create_module(types::Function::new(
+                    vec![],
+                    map_type.clone(),
+                    Position::fake()
+                ))),
+                [map_type.into()].into_iter().collect()
+            );
+        }
+
+        #[test]
+        fn collect_from_union_result() {
+            let list_type = types::List::new(types::None::new(Position::fake()), Position::fake());
+
+            assert_eq!(
+                collect_module(&create_module(types::Function::new(
+                    vec![],
+                    types::Union::new(
+                        list_type.clone(),
+                        types::None::new(Position::fake()),
+                        Position::fake()
+                    ),
+                    Position::fake()
+                ))),
+                [list_type.into(), types::None::new(Position::fake()).into()]
+                    .into_iter()
+                    .collect()
+            );
+        }
+
+        #[test]
+        fn collect_from_type_alias() {
+            let list_type = types::List::new(types::None::new(Position::fake()), Position::fake());
+
+            assert_eq!(
+                collect_module(
+                    &create_module(types::Reference::new("f", Position::fake())).set_type_aliases(
+                        vec![
+                            TypeAlias::fake(
+                                "f",
+                                types::Function::new(
+                                    vec![],
+                                    types::Reference::new("a", Position::fake()),
+                                    Position::fake()
+                                ),
+                                false,
+                                false
+                            ),
+                            TypeAlias::fake("a", list_type.clone(), false, false),
+                        ]
+                    )
+                ),
+                [list_type.into()].into_iter().collect()
+            );
+        }
     }
 
     #[test]
