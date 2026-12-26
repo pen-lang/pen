@@ -12,6 +12,8 @@ async fn _pen_http_server_serve(
     address: ffi::ByteString,
     callback: ffi::Closure,
 ) -> Result<(), Box<dyn Error>> {
+    callback.synchronize();
+
     hyper::Server::try_bind(&str::from_utf8(address.as_slice())?.parse()?)?
         .serve(hyper::service::make_service_fn(|_| {
             let callback = callback.clone();

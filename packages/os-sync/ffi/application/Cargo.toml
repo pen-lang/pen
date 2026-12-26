@@ -5,4 +5,4 @@ edition = "2024"
 publish = false
 
 [dependencies]
-ffi = { package = "pen-ffi", version = "0.10.27" }
+ffi = { package = "pen-ffi", version = "0.10.29" }

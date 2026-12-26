@@ -8,4 +8,4 @@ publish = false
 crate-type = ["staticlib"]
 
 [dependencies]
-ffi = { package = "pen-ffi", version = "0.10.27" }
+ffi = { package = "pen-ffi", version = "0.10.29" }
