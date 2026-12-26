@@ -110,9 +110,9 @@ Feature: HTTP
       ./app &
       trap 'kill $!' EXIT
 
-      curl --fail --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:8082
+      curl --fail --retry 10 --retry-all-errors --retry-delay 1 --silent http://127.0.0.1:8082
 
-      if curl --max-time 1 http://127.0.0.1:8082/slow; then
+      if curl --max-time 1 --silent http://127.0.0.1:8082/slow; then
         exit 1
       fi
 

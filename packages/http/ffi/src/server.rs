@@ -34,9 +34,9 @@ async fn _pen_http_server_serve(
 
                             let body = hyper::body::to_bytes(request.into_body()).await?;
 
-                            // Run the callback in its own task because dropping
-                            // it halfway on disconnection would leave thunks
-                            // locked forever.
+                            // Run the callback in its own task so that it
+                            // finishes even on disconnection. Otherwise, thunks
+                            // it is evaluating stay locked forever.
                             let response = tokio::spawn(async move {
                                 ffi::call!(
                                     fn(
