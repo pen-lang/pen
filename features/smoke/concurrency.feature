@@ -166,3 +166,44 @@ Feature: Concurrency
       """
     When I successfully run `pen build`
     Then I successfully run `./app`
+
+  Scenario: Synchronize a record created in a task of a race function
+    Given a file named "count.c" with:
+      """c
+      double _reference_count(long *pointer) { return pointer[-1]; }
+      """
+    And a file named "pen-ffi.sh" with:
+      """sh
+      #!/bin/sh
+
+      set -e
+
+      shift $(expr $# - 1)
+
+      cd $(dirname $0)
+      cc -c count.c
+      ar -rc $1 count.o
+      """
+    And I successfully run `chmod +x pen-ffi.sh`
+    And a file named "main.pen" with:
+      """pen
+      import Os'Process
+
+      import 'Foo { Foo }
+
+      import foreign "c" _reference_count \(Foo) number
+
+      main = \(ctx context) none {
+        if [x, ..._] = race([[Foo] [Foo Foo'New(x()) for x in [number 1]]]) {
+          if _reference_count(x()) < 0 {
+            none
+          } else {
+            Process'Exit(ctx.Os, 1)
+          }
+        } else {
+          Process'Exit(ctx.Os, 1)
+        }
+      }
+      """
+    When I successfully run `pen build`
+    Then I successfully run `./app`
