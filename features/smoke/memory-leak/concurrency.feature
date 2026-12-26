@@ -57,6 +57,36 @@ Feature: Concurrency
       | f()    |
       | none   |
 
+  Scenario Outline: Use spawn function returning a record
+    Given a file named "main.pen" with:
+      """pen
+      type foo {
+        x number
+        y number
+        z number
+      }
+
+      main = \(ctx context) none {
+        f = go(\() foo { foo{x: 1, y: 2, z: 3} })
+
+        _ = <expression>
+
+        none
+      }
+
+      sum = \(x foo, y foo) number {
+        x.x + y.x
+      }
+      """
+    When I successfully run `pen build`
+    Then I successfully run `check_memory_leak.sh ./app`
+
+    Examples:
+      | expression    |
+      | f             |
+      | f()           |
+      | sum(f(), f()) |
+
   Scenario Outline: Use spawn function with a closure
     Given a file named "main.pen" with:
       """pen
