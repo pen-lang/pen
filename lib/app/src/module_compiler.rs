@@ -212,7 +212,7 @@ fn compile_mir_module(
     let mut module = mir_fmm::compile(
         module,
         &MirConfiguration {
-            thread: compile_configuration.mir.thread && has_thread(target_triple),
+            thread: has_thread(target_triple),
             ..compile_configuration.mir.clone()
         },
     )?;

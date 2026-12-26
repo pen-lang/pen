@@ -76,7 +76,7 @@ Feature: Testing packages
     When I run `pen test`
     Then the exit status should be 0
 
-  Scenario: Use a long list in a global variable in a test
+  Scenario: Use a long list in a test
     Given a file named "Foo.test.pen" with:
       """pen
       import Test'Assert
