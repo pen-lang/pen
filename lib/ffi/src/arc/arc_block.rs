@@ -160,21 +160,14 @@ impl ArcBlock {
         count < 0
     }
 
+    // Synchronized blocks are never unique even if they have only one reference
+    // because their mutation could store unsynchronized blocks in them.
     fn is_unique(&self) -> bool {
         if self.is_null() {
             return false;
         }
 
-        let count = self.inner().count.load(Ordering::Relaxed);
-
-        count
-            == if Self::is_count_synchronized(count) {
-                fence(Ordering::Acquire);
-
-                SYNCHRONIZED_UNIQUE_COUNT
-            } else {
-                UNIQUE_COUNT
-            }
+        self.inner().count.load(Ordering::Relaxed) == UNIQUE_COUNT
     }
 }
 
@@ -281,10 +274,10 @@ mod tests {
         }
 
         #[test]
-        fn get_mut() {
+        fn fail_to_get_mut() {
             let mut block = ArcBlock::new(Layout::from_size_align(1, 1).unwrap());
             block.synchronize();
-            assert!(block.get_mut().is_some());
+            assert!(block.get_mut().is_none());
         }
 
         #[test]

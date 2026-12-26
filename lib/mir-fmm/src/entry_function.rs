@@ -216,6 +216,13 @@ fn compile_initial_thunk_entry(
             builder.if_(
                 synchronized,
                 |builder| -> Result<_, CompileError> {
+                    reference_count::synchronize(
+                        context,
+                        &builder,
+                        &value,
+                        definition.result_type(),
+                    )?;
+
                     builder.atomic_store(
                         normal_entry_function.clone(),
                         entry_function_pointer.clone(),
@@ -394,8 +401,33 @@ fn compile_untyped_closure_pointer() -> fmm::build::TypedExpression {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::configuration::CONFIGURATION;
+    use crate::configuration::{CONFIGURATION, Configuration};
     use mir::test::ModuleFake;
+
+    fn compile_record_thunk(configuration: Configuration) -> String {
+        let record_type = mir::types::Record::new("foo");
+        let context = Context::new(
+            &mir::ir::Module::empty().set_type_definitions(vec![mir::ir::TypeDefinition::new(
+                "foo",
+                mir::types::RecordBody::new(vec![mir::types::Type::Number]),
+            )]),
+            configuration,
+        );
+
+        compile(
+            &context,
+            &mir::ir::FunctionDefinition::thunk(
+                "f",
+                record_type.clone(),
+                mir::ir::Record::new(record_type, vec![42.0.into()]),
+            ),
+            true,
+            &Default::default(),
+        )
+        .unwrap();
+
+        fmm::analysis::format::format_module(&context.into_module_builder().into_module())
+    }
 
     #[test]
     fn do_not_overwrite_global_functions_in_variables() {
@@ -441,5 +473,21 @@ mod tests {
         insta::assert_snapshot!(fmm::analysis::format::format_module(
             &context.into_module_builder().into_module()
         ));
+    }
+
+    #[test]
+    fn synchronize_thunk_result() {
+        insta::assert_snapshot!(compile_record_thunk(CONFIGURATION.clone()));
+    }
+
+    #[test]
+    fn do_not_synchronize_thunk_result_without_threads() {
+        assert!(
+            !compile_record_thunk(Configuration {
+                thread: false,
+                ..CONFIGURATION.clone()
+            })
+            .contains("mir:synchronize")
+        );
     }
 }
