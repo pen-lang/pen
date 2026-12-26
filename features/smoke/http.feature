@@ -44,5 +44,5 @@ Feature: HTTP
       """
     When I successfully run `pen build`
     And I run `./app` in the background
-    And I successfully run `curl --fail --retry 10 --retry-connrefused http://127.0.0.1:8081`
+    And I successfully run `curl --fail --retry 10 --retry-all-errors http://127.0.0.1:8081`
     Then I successfully run `curl --fail --fail-early --max-time 30 --parallel --parallel-max 64 --silent --header 'Connection: close' --output /dev/null http://127.0.0.1:8081?[1-50000]`
