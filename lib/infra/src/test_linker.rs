@@ -36,6 +36,17 @@ impl TestLinker {
             mod unreachable;
 
             fn main() {{
+                // The operating system decides a stack size of the initial thread.
+                std::thread::Builder::new()
+                    .name("main".into())
+                    .stack_size(64 << 20)
+                    .spawn(run)
+                    .unwrap()
+                    .join()
+                    .unwrap_or_else(|error| std::panic::resume_unwind(error));
+            }}
+
+            fn run() {{
                 #[allow(unused_mut)]
                 let mut success: usize = 0;
                 #[allow(unused_mut)]
