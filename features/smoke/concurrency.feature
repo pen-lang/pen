@@ -85,7 +85,7 @@ Feature: Concurrency
       | x          |
       | Foo'New(1) |
 
-  Scenario: Share a function from spawn function among tasks
+  Scenario: Use spawn function and share its result among tasks
     Given a file named "main.pen" with:
       """pen
       import Os'Process

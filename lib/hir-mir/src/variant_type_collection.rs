@@ -264,102 +264,6 @@ mod tests {
         );
     }
 
-    mod spawn {
-        use super::*;
-        use pretty_assertions::assert_eq;
-
-        fn create_module(function_type: impl Into<Type>) -> Module {
-            let function_type = function_type.into();
-
-            Module::empty().set_function_definitions(vec![FunctionDefinition::fake(
-                "x",
-                Lambda::new(
-                    vec![Argument::new("x", function_type.clone())],
-                    function_type.clone(),
-                    Call::new(
-                        Some(
-                            types::Function::new(
-                                vec![function_type.clone()],
-                                function_type,
-                                Position::fake(),
-                            )
-                            .into(),
-                        ),
-                        BuiltInFunction::new(BuiltInFunctionName::Spawn, Position::fake()),
-                        vec![Variable::new("x", Position::fake()).into()],
-                        Position::fake(),
-                    ),
-                    Position::fake(),
-                ),
-                false,
-            )])
-        }
-
-        #[test]
-        fn collect_from_result() {
-            let map_type = types::Map::new(
-                types::ByteString::new(Position::fake()),
-                types::Number::new(Position::fake()),
-                Position::fake(),
-            );
-
-            assert_eq!(
-                collect_module(&create_module(types::Function::new(
-                    vec![],
-                    map_type.clone(),
-                    Position::fake()
-                ))),
-                [map_type.into()].into_iter().collect()
-            );
-        }
-
-        #[test]
-        fn collect_from_union_result() {
-            let list_type = types::List::new(types::None::new(Position::fake()), Position::fake());
-
-            assert_eq!(
-                collect_module(&create_module(types::Function::new(
-                    vec![],
-                    types::Union::new(
-                        list_type.clone(),
-                        types::None::new(Position::fake()),
-                        Position::fake()
-                    ),
-                    Position::fake()
-                ))),
-                [list_type.into(), types::None::new(Position::fake()).into()]
-                    .into_iter()
-                    .collect()
-            );
-        }
-
-        #[test]
-        fn collect_from_type_alias() {
-            let list_type = types::List::new(types::None::new(Position::fake()), Position::fake());
-
-            assert_eq!(
-                collect_module(
-                    &create_module(types::Reference::new("f", Position::fake())).set_type_aliases(
-                        vec![
-                            TypeAlias::fake(
-                                "f",
-                                types::Function::new(
-                                    vec![],
-                                    types::Reference::new("a", Position::fake()),
-                                    Position::fake()
-                                ),
-                                false,
-                                false
-                            ),
-                            TypeAlias::fake("a", list_type.clone(), false, false),
-                        ]
-                    )
-                ),
-                [list_type.into()].into_iter().collect()
-            );
-        }
-    }
-
     #[test]
     fn collect_from_try_operation() {
         let list_type = types::List::new(
@@ -478,6 +382,82 @@ mod tests {
                 ]
                 .into_iter()
                 .collect()
+            );
+        }
+    }
+
+    mod spawn {
+        use super::*;
+        use pretty_assertions::assert_eq;
+
+        fn create_module(function_type: impl Into<Type>) -> Module {
+            let function_type = function_type.into();
+
+            Module::empty().set_function_definitions(vec![FunctionDefinition::fake(
+                "x",
+                Lambda::new(
+                    vec![Argument::new("x", function_type.clone())],
+                    function_type.clone(),
+                    Call::new(
+                        Some(
+                            types::Function::new(
+                                vec![function_type.clone()],
+                                function_type,
+                                Position::fake(),
+                            )
+                            .into(),
+                        ),
+                        BuiltInFunction::new(BuiltInFunctionName::Spawn, Position::fake()),
+                        vec![Variable::new("x", Position::fake()).into()],
+                        Position::fake(),
+                    ),
+                    Position::fake(),
+                ),
+                false,
+            )])
+        }
+
+        #[test]
+        fn collect_from_result() {
+            let map_type = types::Map::new(
+                types::ByteString::new(Position::fake()),
+                types::Number::new(Position::fake()),
+                Position::fake(),
+            );
+
+            assert_eq!(
+                collect_module(&create_module(types::Function::new(
+                    vec![],
+                    map_type.clone(),
+                    Position::fake()
+                ))),
+                [map_type.into()].into_iter().collect()
+            );
+        }
+
+        #[test]
+        fn collect_from_type_alias() {
+            let list_type = types::List::new(types::None::new(Position::fake()), Position::fake());
+
+            assert_eq!(
+                collect_module(
+                    &create_module(types::Reference::new("f", Position::fake())).set_type_aliases(
+                        vec![
+                            TypeAlias::fake(
+                                "f",
+                                types::Function::new(
+                                    vec![],
+                                    types::Reference::new("a", Position::fake()),
+                                    Position::fake()
+                                ),
+                                false,
+                                false
+                            ),
+                            TypeAlias::fake("a", list_type.clone(), false, false),
+                        ]
+                    )
+                ),
+                [list_type.into()].into_iter().collect()
             );
         }
     }

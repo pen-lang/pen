@@ -23,7 +23,7 @@ Feature: Concurrency
     When I successfully run `pen build`
     Then I successfully run `./app`
 
-  Scenario: Call a function from spawn function twice
+  Scenario: Use spawn function and call its result twice
     Given a file named "main.pen" with:
       """pen
       import Os'Process
@@ -70,9 +70,9 @@ Feature: Concurrency
     Then I successfully run `./app`
 
     Examples:
-      | type             | value                      |
-      | [number]         | [number 1]                 |
-      | {string: number} | {string: number "foo": 1}  |
+      | type             | value                     |
+      | [number]         | [number 1]                |
+      | {string: number} | {string: number "foo": 1} |
 
   Scenario: Use race function
     Given a file named "main.pen" with:
